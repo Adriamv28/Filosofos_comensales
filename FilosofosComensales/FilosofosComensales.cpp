@@ -102,6 +102,8 @@ void drawAsciiTable(DiningTable& table, int n, int elapsedSeconds) {
     cout << "EATING   = comiendo\n";
 
     cout << "\n============================================================\n";
+    cout << "Presiona Enter para continuar...";
+    cin.get();   // espera hasta que el usuario presione Enter
 }
 
 // Función que ejecuta un filósofo
