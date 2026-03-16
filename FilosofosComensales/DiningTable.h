@@ -6,42 +6,42 @@
 
 using namespace std;
 
-//Clase para guardar el estado del filosofo
+// Clase para guardar el estado del filósofo
 enum class PhilosopherState {
-	THINKING,
-	HUNGRY,
-	EATING
+    THINKING,
+    HUNGRY,
+    EATING
 };
 
 class DiningTable
 {
 private:
-	int n;
+    int n;
 
-	vector<PhilosopherState> states;
-	vector<int> forkOwner; //-1 si nadie lo esta usando, o ID del filosofo que lo usa
-	vector<condition_variable> cvs;
-	vector<long long> hungerTicket;
-	vector<bool> waiting;
-	vector<int> eatCount;
-	long long globalTicket;
-	mutable mutex mtx;
+    vector<PhilosopherState> states;
+    vector<int> forkOwner; // -1 si nadie lo está usando, o ID del filósofo que lo usa
+    vector<condition_variable> cvs;
+    vector<long long> hungerTicket;
+    vector<bool> waiting;
+    vector<int> eatCount;
+    long long globalTicket;
+    mutable mutex mtx;
 
 public:
-	DiningTable(int numPhilosophers);
+    DiningTable(int numPhilosophers);
 
-	const int left(int i);
-	const int right(int i);
-	
-	const bool canEat(int i);
-	const bool hasPriorityOverNeighbors(int i);
+    int left(int i);
+    int right(int i);
 
-	void takeForks(int i);
-	void putForks(int i);
-	void notifyAll();
+    bool canEat(int i);
+    bool hasPriorityOverNeighbors(int i);
 
-	const vector<PhilosopherState> getAllStates();
-	const vector<int> getForkOwners();
-	const vector<int> getEatCounts();
+    void takeForks(int i);
+    void putForks(int i);
+    void notifyAll();
+
+    vector<PhilosopherState> getAllStates();
+    vector<int> getForkOwners();
+    vector<int> getEatCounts();
 };
 

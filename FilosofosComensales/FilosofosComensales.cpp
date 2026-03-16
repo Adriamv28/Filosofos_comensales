@@ -5,187 +5,170 @@
 #include <random>
 #include <atomic>
 #include <mutex>
+#include <string>
+#include <cstdlib>
 
 #include "DiningTable.h"
 
 using namespace std;
 
-//Mutex para proteger la salida de texto en consola
+// Mutex para proteger la salida en consola
 mutex coutMutex;
 
-//Variable global para controlar cuando detener la simulacion
+// Variable global para controlar cuándo detener la simulación
 atomic<bool> running(true);
 
-std::string stateToString(PhilosopherState state) {
+// Convierte estado a string corto
+string shortState(PhilosopherState state) {
     switch (state) {
-    case PhilosopherState::THINKING:
-        return "THINKING";
-    case PhilosopherState::HUNGRY:
-        return "HUNGRY ";
-    case PhilosopherState::EATING:
-        return "EATING ";
-    default:
-        return "UNKNOWN ";
+        case PhilosopherState::THINKING: return "THINKING";
+        case PhilosopherState::HUNGRY:   return "HUNGRY  ";
+        case PhilosopherState::EATING:   return "EATING  ";
+        default:                         return "UNKNOWN ";
     }
 }
 
-int randomBetween(int minMs, int maxMs, std::mt19937& rng) {
-    std::uniform_int_distribution<int> dist(minMs, maxMs);
+// Tiempo aleatorio
+int randomBetween(int minMs, int maxMs, mt19937& rng) {
+    uniform_int_distribution<int> dist(minMs, maxMs);
     return dist(rng);
 }
 
-
-void printTableState(DiningTable& table, int n) {
-    // Obtenemos copias seguras del estado compartido.
-    std::vector<PhilosopherState> states = table.getAllStates();
-    std::vector<int> forkOwners = table.getForkOwners();
-    std::vector<int> eatCounts = table.getEatCounts();
-
-    // Protegemos la impresión para que la consola no se mezcle
-    // con otros posibles mensajes de otros hilos.
-    std::lock_guard<std::mutex> lock(coutMutex);
-
-    std::cout << "\n========================================\n";
-    std::cout << "CURRENT TABLE STATE\n";
-    std::cout << "========================================\n";
-
-    // Mostrar estado de filósofos
-    std::cout << "Philosophers:\n";
-    for (int i = 0; i < n; i++) {
-        std::cout << "  Philosopher " << i
-            << " -> " << stateToString(states[i])
-            << " | times eaten: " << eatCounts[i]
-            << "\n";
-    }
-
-    // Mostrar estado de tenedores
-    std::cout << "\nForks:\n";
-    for (int i = 0; i < n; i++) {
-        std::cout << "  Fork " << i << " -> ";
-        if (forkOwners[i] == -1) {
-            std::cout << "FREE";
-        }
-        else {
-            std::cout << "USED BY PHILOSOPHER " << forkOwners[i];
-        }
-        std::cout << "\n";
-    }
-
-    std::cout << "========================================\n";
+// Texto para estado del tenedor
+string forkState(int owner) {
+    if (owner == -1) return "FREE";
+    return "P" + to_string(owner);
 }
 
-//FUNCION QUE EJECUTA UN FILOSOFO
-//1. Piensa durante un tiempo aleatorio
-//2. pide los tenedores con takeforks()
-//3. come durante un tiempo aleatorio
-//4. suelta los tenedores con putforks()
-//5. repite mientras running sea true
+// Dibujo ASCII de la mesa
+void drawAsciiTable(DiningTable& table, int n, int elapsedSeconds) {
+    vector<PhilosopherState> states = table.getAllStates();
+    vector<int> forkOwners = table.getForkOwners();
+    vector<int> eatCounts = table.getEatCounts();
+
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+
+    lock_guard<mutex> lock(coutMutex);
+
+    cout << "============================================================\n";
+    cout << "              DINING PHILOSOPHERS SIMULATION\n";
+    cout << "============================================================\n";
+    cout << "Elapsed time: " << elapsedSeconds << " s\n\n";
+
+    // Vista fija para 5 filosofos
+    if (n == 5) {
+        cout << "                         [P0: " << shortState(states[0]) << "]\n";
+        cout << "                              F0: " << forkState(forkOwners[0]) << "\n\n";
+
+        cout << "        [P4: " << shortState(states[4]) << "]"
+             << "                 "
+             << "[P1: " << shortState(states[1]) << "]\n";
+        cout << "             F4: " << forkState(forkOwners[4])
+             << "                              "
+             << "F1: " << forkState(forkOwners[1]) << "\n\n";
+
+        cout << "                    ========= TABLE =========\n\n";
+
+        cout << "        [P3: " << shortState(states[3]) << "]"
+             << "                 "
+             << "[P2: " << shortState(states[2]) << "]\n";
+        cout << "             F3: " << forkState(forkOwners[3])
+             << "                              "
+             << "F2: " << forkState(forkOwners[2]) << "\n\n";
+    }
+
+    cout << "------------------------------------------------------------\n";
+    cout << "DETAILS\n";
+    cout << "------------------------------------------------------------\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << "Philosopher " << i
+             << " | State: " << shortState(states[i])
+             << " | Times eaten: " << eatCounts[i] << "\n";
+    }
+
+    cout << "\nForks:\n";
+    for (int i = 0; i < n; i++) {
+        cout << "Fork " << i << " -> " << forkState(forkOwners[i]) << "\n";
+    }
+
+    cout << "\nLegend:\n";
+    cout << "THINKING = pensando\n";
+    cout << "HUNGRY   = esperando tenedores\n";
+    cout << "EATING   = comiendo\n";
+
+    cout << "\n============================================================\n";
+}
+
+// Función que ejecuta un filósofo
 void PhilosopherTask(DiningTable& table, int id) {
     random_device rd;
     mt19937 rng(rd() + id);
 
     while (running.load()) {
-        //Fase 1, estar pensando
-        int thinkTime = randomBetween(1000, 3000, rng);
-        {
-            lock_guard<mutex> lock(coutMutex);
-            cout << "Philosopher" << id << " is THINKING for " << thinkTime << " ms\n";
-        }
+        // Pensar
+        int thinkTime = randomBetween(2500, 5000, rng);
         this_thread::sleep_for(chrono::milliseconds(thinkTime));
 
-        //Si la simulacion fue detenida, se sale del bucle para finalizar el hilo limpiamente
         if (!running.load()) {
             break;
         }
 
-        //Fase 2, pedir los tenedores
-        {
-            lock_guard<mutex> lock(coutMutex);
-            cout << "Philosopher " << id << " became HUNGRY and is trying to eat\n";
-        }
-
-        //Aqui el filosofo entra al monitor, si no puede comer se quedara esperando en TakeForks()
+        // Intentar comer
         table.takeForks(id);
 
-        //Si algo se detuvo, se liberan recursos y se sale
         if (!running.load()) {
             table.putForks(id);
             break;
         }
 
-        //Fase 3, Comer
-        int eatTime = randomBetween(1000, 2000, rng);
-        {
-            lock_guard<mutex> lock(coutMutex);
-            cout << "Philosopher " << id << " is EATING for " << eatTime << " ms\n";
-        }
+        // Comer
+        int eatTime = randomBetween(2000, 3500, rng);
         this_thread::sleep_for(chrono::milliseconds(eatTime));
 
-        //Fase 4, soltar los tenedores
+        // Soltar tenedores
         table.putForks(id);
-        {
-            lock_guard<mutex> lock(coutMutex);
-            cout << "Philosopher " << id << " finished EATING and released the forks\n";
-        }
-
-        //Msj Final
-        {
-            lock_guard<mutex> lock(coutMutex);
-            cout << "Philosopher " << id << " thread finished\n";
-        }
     }
+
+    lock_guard<mutex> lock(coutMutex);
+    cout << "Philosopher " << id << " thread finished\n";
 }
 
-
-int main()
-{
-    //Cantidad de Filosofos
+int main() {
     int numPhilosophers = 5;
-
-    //Creacion de la mesa
     DiningTable table(numPhilosophers);
 
-    //Vector para guardar los hilos de los filosofos
     vector<thread> philosophers;
-
-    /*
-        Se crea un hilo por filosfo, y se ejecuta philosopherTask (table, i) para cada uno de ellos
-    */
 
     for (int i = 0; i < numPhilosophers; ++i) {
         philosophers.emplace_back(PhilosopherTask, ref(table), i);
     }
 
-    /*
-        Hilo Principal, aqui se mostrara el estado de la mesa periodicamente
-    */
-    const int simulationSeconds = 20;
+    const int simulationSeconds = 30;
+    const int refreshMs = 1000;
+    const int totalSteps = (simulationSeconds * 1000) / refreshMs;
 
-    for (int second = 0; second <= simulationSeconds; second++) {
-        this_thread::sleep_for(chrono::seconds(1));
-
-        {
-            lock_guard<mutex> lock(coutMutex);
-            cout << "\n [MAIN] Simulation second: " << second << endl;
-        }
-
-        printTableState(table, numPhilosophers);
+    for (int step = 0; step < totalSteps; step++) {
+        this_thread::sleep_for(chrono::milliseconds(refreshMs));
+        int elapsedSeconds = (step * refreshMs) / 1000;
+        drawAsciiTable(table, numPhilosophers, elapsedSeconds);
     }
 
-    //TERMINAR LA SIMULACION
     running.store(false);
     table.notifyAll();
 
-    //Se espera a que todos los hilos terminen
     for (auto& t : philosophers) {
         if (t.joinable()) {
             t.join();
         }
     }
 
-    //Estado Final
-    cout << "\nSimulation finished. \n";
-    printTableState(table, numPhilosophers);
+    drawAsciiTable(table, numPhilosophers, simulationSeconds);
 
+    cout << "\nSimulation finished.\n";
     return 0;
 }
