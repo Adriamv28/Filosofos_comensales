@@ -7,40 +7,55 @@
 #include <mutex>
 #include <string>
 #include <cstdlib>
+#include <cmath>
+#include <algorithm>
 
 #include "DiningTable.h"
 
 using namespace std;
 
-// Mutex para proteger la salida en consola
 mutex coutMutex;
-
-// Variable global para controlar cuándo detener la simulación
 atomic<bool> running(true);
 
-// Convierte estado a string corto
 string shortState(PhilosopherState state) {
     switch (state) {
-        case PhilosopherState::THINKING: return "THINKING";
-        case PhilosopherState::HUNGRY:   return "HUNGRY  ";
-        case PhilosopherState::EATING:   return "EATING  ";
-        default:                         return "UNKNOWN ";
+    case PhilosopherState::THINKING: return "THINK";
+    case PhilosopherState::HUNGRY:   return "HUNGRY";
+    case PhilosopherState::EATING:   return "EAT";
+    default:                         return "UNK";
     }
 }
 
-// Tiempo aleatorio
+string stateSymbol(PhilosopherState state) {
+    switch (state) {
+    case PhilosopherState::THINKING: return "T";
+    case PhilosopherState::HUNGRY:   return "H";
+    case PhilosopherState::EATING:   return "E";
+    default:                         return "?";
+    }
+}
+
 int randomBetween(int minMs, int maxMs, mt19937& rng) {
     uniform_int_distribution<int> dist(minMs, maxMs);
     return dist(rng);
 }
 
-// Texto para estado del tenedor
 string forkState(int owner) {
     if (owner == -1) return "FREE";
     return "P" + to_string(owner);
 }
 
-// Dibujo ASCII de la mesa
+void putText(vector<string>& canvas, int row, int col, const string& text) {
+    if (row < 0 || row >= (int)canvas.size()) return;
+
+    for (int i = 0; i < (int)text.size(); i++) {
+        int currentCol = col + i;
+        if (currentCol >= 0 && currentCol < (int)canvas[row].size()) {
+            canvas[row][currentCol] = text[i];
+        }
+    }
+}
+
 void drawAsciiTable(DiningTable& table, int n, int elapsedSeconds) {
     vector<PhilosopherState> states = table.getAllStates();
     vector<int> forkOwners = table.getForkOwners();
@@ -55,40 +70,78 @@ void drawAsciiTable(DiningTable& table, int n, int elapsedSeconds) {
     lock_guard<mutex> lock(coutMutex);
 
     cout << "============================================================\n";
-    cout << "              DINING PHILOSOPHERS SIMULATION\n";
+    cout << "         DINING PHILOSOPHERS SIMULATION - ASCII VIEW\n";
     cout << "============================================================\n";
-    cout << "Elapsed time: " << elapsedSeconds << " s\n\n";
+    cout << "Elapsed time: " << elapsedSeconds << " s\n";
+    cout << "Philosophers: " << n << "\n\n";
 
-    // Vista fija para 5 filosofos
-    if (n == 5) {
-        cout << "                         [P0: " << shortState(states[0]) << "]\n";
-        cout << "                              F0: " << forkState(forkOwners[0]) << "\n\n";
+    // Tamaño dinámico del canvas
+    int canvasRows = max(22, n * 3 + 10);
+    int canvasCols = max(80, n * 8 + 30);
 
-        cout << "        [P4: " << shortState(states[4]) << "]"
-             << "                 "
-             << "[P1: " << shortState(states[1]) << "]\n";
-        cout << "             F4: " << forkState(forkOwners[4])
-             << "                              "
-             << "F1: " << forkState(forkOwners[1]) << "\n\n";
+    vector<string> canvas(canvasRows, string(canvasCols, ' '));
 
-        cout << "                    ========= TABLE =========\n\n";
+    int centerRow = canvasRows / 2;
+    int centerCol = canvasCols / 2;
 
-        cout << "        [P3: " << shortState(states[3]) << "]"
-             << "                 "
-             << "[P2: " << shortState(states[2]) << "]\n";
-        cout << "             F3: " << forkState(forkOwners[3])
-             << "                              "
-             << "F2: " << forkState(forkOwners[2]) << "\n\n";
+    double radiusRow = max(5.0, canvasRows * 0.32);
+    double radiusCol = max(12.0, canvasCols * 0.28);
+
+    const double PI = 3.14159265358979323846;
+
+    // Dibujar filósofos
+    for (int i = 0; i < n; i++) {
+        double angle = (-PI / 2.0) + (2.0 * PI * i / n);
+
+        int row = (int)round(centerRow + radiusRow * sin(angle));
+        int col = (int)round(centerCol + radiusCol * cos(angle));
+
+        string label = "P" + to_string(i) + "[" + stateSymbol(states[i]) + "]";
+        putText(canvas, row, col - (int)label.size() / 2, label);
     }
 
-    cout << "------------------------------------------------------------\n";
+    // Dibujar tenedores entre filósofos
+    double forkRadiusRow = radiusRow * 0.72;
+    double forkRadiusCol = radiusCol * 0.72;
+
+    for (int i = 0; i < n; i++) {
+        double angle = (-PI / 2.0) + (2.0 * PI * (i - 0.5) / n);
+
+        int row = (int)round(centerRow + forkRadiusRow * sin(angle));
+        int col = (int)round(centerCol + forkRadiusCol * cos(angle));
+
+        string label;
+        if (forkOwners[i] == -1) {
+            label = "F" + to_string(i) + "[ ]";
+        }
+        else {
+            label = "F" + to_string(i) + "[X]";
+        }
+
+        putText(canvas, row, col - (int)label.size() / 2, label);
+    }
+
+    // Dibujar mesa al centro
+    putText(canvas, centerRow - 1, centerCol - 5, "===========");
+    putText(canvas, centerRow, centerCol - 5, "   TABLE   ");
+    putText(canvas, centerRow + 1, centerCol - 5, "===========");
+
+    // Imprimir canvas
+    for (const auto& line : canvas) {
+        cout << line << "\n";
+    }
+
+    cout << "\n------------------------------------------------------------\n";
     cout << "DETAILS\n";
     cout << "------------------------------------------------------------\n";
 
     for (int i = 0; i < n; i++) {
         cout << "Philosopher " << i
-             << " | State: " << shortState(states[i])
-             << " | Times eaten: " << eatCounts[i] << "\n";
+            << " | State: " << shortState(states[i]);
+
+        if (shortState(states[i]).size() < 6) cout << " ";
+
+        cout << " | Times eaten: " << eatCounts[i] << "\n";
     }
 
     cout << "\nForks:\n";
@@ -97,22 +150,22 @@ void drawAsciiTable(DiningTable& table, int n, int elapsedSeconds) {
     }
 
     cout << "\nLegend:\n";
-    cout << "THINKING = pensando\n";
-    cout << "HUNGRY   = esperando tenedores\n";
-    cout << "EATING   = comiendo\n";
+    cout << "T = THINKING\n";
+    cout << "H = HUNGRY\n";
+    cout << "E = EATING\n";
+    cout << "F[i][ ] = fork free\n";
+    cout << "F[i][X] = fork in use\n";
 
     cout << "\n============================================================\n";
     cout << "Presiona Enter para continuar...";
-    cin.get();   // espera hasta que el usuario presione Enter
+    cin.get();
 }
 
-// Función que ejecuta un filósofo
 void PhilosopherTask(DiningTable& table, int id) {
     random_device rd;
     mt19937 rng(rd() + id);
 
     while (running.load()) {
-        // Pensar
         int thinkTime = randomBetween(2500, 5000, rng);
         this_thread::sleep_for(chrono::milliseconds(thinkTime));
 
@@ -120,7 +173,6 @@ void PhilosopherTask(DiningTable& table, int id) {
             break;
         }
 
-        // Intentar comer
         table.takeForks(id);
 
         if (!running.load()) {
@@ -128,11 +180,9 @@ void PhilosopherTask(DiningTable& table, int id) {
             break;
         }
 
-        // Comer
         int eatTime = randomBetween(2000, 3500, rng);
         this_thread::sleep_for(chrono::milliseconds(eatTime));
 
-        // Soltar tenedores
         table.putForks(id);
     }
 
@@ -141,9 +191,16 @@ void PhilosopherTask(DiningTable& table, int id) {
 }
 
 int main() {
-    int numPhilosophers = 5;
-    DiningTable table(numPhilosophers);
+    int numPhilosophers;
+    cout << "Enter number of philosophers: ";
+    cin >> numPhilosophers;
 
+    if (numPhilosophers < 2) {
+        cout << "The number of philosophers must be at least 2.\n";
+        return 1;
+    }
+
+    DiningTable table(numPhilosophers);
     vector<thread> philosophers;
 
     for (int i = 0; i < numPhilosophers; ++i) {
@@ -151,7 +208,7 @@ int main() {
     }
 
     const int simulationSeconds = 30;
-    const int refreshMs = 1000;
+    const int refreshMs = 800;
     const int totalSteps = (simulationSeconds * 1000) / refreshMs;
 
     for (int step = 0; step < totalSteps; step++) {
