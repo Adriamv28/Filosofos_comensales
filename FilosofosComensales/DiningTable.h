@@ -40,8 +40,9 @@ public:
     void putForks(int i);
     void notifyAll();
 
-    vector<PhilosopherState> getAllStates();
-    vector<int> getForkOwners();
-    vector<int> getEatCounts();
+    vector<PhilosopherState> getAllStates() const;
+    vector<int> getForkOwners() const;
+    vector<int> getEatCounts() const;
+    int getN() const { return n; }
 };
 

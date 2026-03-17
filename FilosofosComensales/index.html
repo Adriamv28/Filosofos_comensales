@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Filósofos Comensales</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Playfair+Display:wght@700&display=swap');
+
+  /* ── Reset & base ─────────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0F1117;
+    --panel:    #161B27;
+    --border:   #252D3A;
+    --text:     #E2E8F0;
+    --muted:    #64748B;
+    --accent:   #7C6AF7;
+
+    --think:    #4A90A4;
+    --hungry:   #E8A838;
+    --eat:      #52B788;
+    --fork-on:  #F87171;
+    --fork-off: #374151;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    height: 100vh;
+    display: grid;
+    grid-template-rows: 52px 1fr 44px;
+    overflow: hidden;
+  }
+
+  /* ── Header ───────────────────────────────────────────────────────────── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+  }
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .connection-badge {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted);
+  }
+  #conn-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--muted);
+    transition: background .4s;
+  }
+  #conn-dot.ok  { background: var(--eat); }
+  #conn-dot.err { background: var(--fork-on); }
+
+  .progress-wrap {
+    flex: 1; max-width: 240px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .progress-bar {
+    flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 2px;
+    transition: width .8s linear;
+    width: 0%;
+  }
+  .progress-label { font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+  /* ── Main layout ──────────────────────────────────────────────────────── */
+  main {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    overflow: hidden;
+  }
+
+  /* ── Canvas area ──────────────────────────────────────────────────────── */
+  #canvas-wrap {
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    position: relative;
+  }
+  canvas { display: block; }
+
+  /* ── Sidebar ──────────────────────────────────────────────────────────── */
+  aside {
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    background: var(--panel);
+  }
+
+  .aside-block {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .block-title {
+    font-size: 9px; text-transform: uppercase;
+    letter-spacing: .12em; color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* Stats grid */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 9px;
+  }
+  .stat-val { font-size: 22px; font-weight: 600; line-height: 1; }
+  .stat-lbl { font-size: 9px; color: var(--muted); margin-top: 3px;
+               text-transform: uppercase; letter-spacing: .06em; }
+  .stat.think .stat-val { color: var(--think); }
+  .stat.hungry .stat-val { color: var(--hungry); }
+  .stat.eat   .stat-val { color: var(--eat); }
+  .stat.total .stat-val { color: var(--accent); }
+
+  /* Eat counts table */
+  .eat-table { width: 100%; font-size: 11px; border-collapse: collapse; }
+  .eat-table td { padding: 3px 0; }
+  .eat-table td:last-child { text-align: right; font-weight: 600; }
+  .eat-bar-wrap { width: 60px; display: inline-block; vertical-align: middle; margin-left: 6px; }
+  .eat-bar { height: 4px; border-radius: 2px; background: var(--accent);
+             transition: width .6s ease; width: 0%; }
+
+  /* Event log */
+  .log-wrap { flex: 1; overflow-y: auto; padding: 8px 14px;
+              display: flex; flex-direction: column; gap: 3px; }
+  .log-wrap::-webkit-scrollbar { width: 4px; }
+  .log-wrap::-webkit-scrollbar-track { background: transparent; }
+  .log-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .log-entry {
+    font-size: 10px; line-height: 1.5;
+    padding: 3px 7px; border-radius: 3px;
+    border-left: 2px solid transparent;
+    animation: fadeSlide .25s ease;
+  }
+  @keyframes fadeSlide { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; } }
+  .log-entry.eat    { border-color: var(--eat);     background: #52B78812; }
+  .log-entry.hungry { border-color: var(--hungry);  background: #E8A83810; }
+  .log-entry.think  { border-color: var(--think);   background: #4A90A410; }
+  .log-time { color: var(--muted); margin-right: 5px; }
+
+  /* ── Footer ───────────────────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    background: var(--panel);
+    padding: 0 20px;
+    display: flex; align-items: center; gap: 18px;
+    font-size: 10px; color: var(--muted);
+  }
+  .legend { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot.think  { background: var(--think); }
+  .dot.hungry { background: var(--hungry); }
+  .dot.eat    { background: var(--eat); }
+  .dot.fok    { background: var(--fork-on); }
+  .dot.foff   { background: var(--fork-off); border: 1px solid var(--muted); }
+  .spacer { flex: 1; }
+
+  #btn-pause {
+    padding: 4px 14px; border-radius: 4px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text); font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; cursor: pointer; white-space: nowrap;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  #btn-pause:hover { background: var(--border); }
+  #btn-pause.paused { border-color: var(--hungry); color: var(--hungry); }
+
+  #pause-badge {
+    display: none; position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(15,17,23,.78); color: var(--hungry);
+    font-size: 12px; padding: 6px 18px; border-radius: 6px;
+    border: 1px solid var(--hungry); pointer-events: none;
+    letter-spacing: .08em;
+  }
+  #pause-badge.visible { display: block; }
+
+  /* ── "Sin conexión" overlay ───────────────────────────────────────────── */
+  #overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,17,23,.92);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px; z-index: 99;
+    transition: opacity .4s;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #overlay p { font-size: 13px; color: var(--muted); text-align: center; }
+  .spinner {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ── Overlay de espera ─────────────────────────────────────────────────── -->
+<div id="overlay">
+  <div class="spinner"></div>
+  <p>Conectando con la simulación C++…<br>
+     <small>Asegúrate de que el ejecutable esté corriendo.</small></p>
+</div>
+
+<!-- ── Header ───────────────────────────────────────────────────────────── -->
+<header>
+  <span class="title">Filósofos Comensales</span>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <span class="progress-label" id="prog-label">0 / 30s</span>
+  </div>
+
+  <button id="btn-pause" onclick="togglePause()" disabled>&#9646;&#9646; Pausar imagen</button>
+
+  <div class="connection-badge">
+    <div id="conn-dot"></div>
+    <span id="conn-text">Esperando…</span>
+  </div>
+</header>
+
+<!-- ── Main ─────────────────────────────────────────────────────────────── -->
+<main>
+  <div id="canvas-wrap">
+    <canvas id="c"></canvas>
+    <div id="pause-badge">IMAGEN PAUSADA</div>
+  </div>
+
+  <aside>
+    <!-- Contadores de estado -->
+    <div class="aside-block">
+      <div class="block-title">Estado actual</div>
+      <div class="stat-grid">
+        <div class="stat think">
+          <div class="stat-val" id="s-think">–</div>
+          <div class="stat-lbl">Pensando</div>
+        </div>
+        <div class="stat hungry">
+          <div class="stat-val" id="s-hungry">–</div>
+          <div class="stat-lbl">Hambrientos</div>
+        </div>
+        <div class="stat eat">
+          <div class="stat-val" id="s-eat">–</div>
+          <div class="stat-lbl">Comiendo</div>
+        </div>
+        <div class="stat total">
+          <div class="stat-val" id="s-total">–</div>
+          <div class="stat-lbl">Total comidas</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Comidas por filósofo -->
+    <div class="aside-block">
+      <div class="block-title">Comidas por filósofo</div>
+      <table class="eat-table" id="eat-table"></table>
+    </div>
+
+    <!-- Log de eventos -->
+    <div class="aside-block" style="padding-bottom:8px">
+      <div class="block-title">Registro de eventos</div>
+    </div>
+    <div class="log-wrap" id="log"></div>
+  </aside>
+</main>
+
+<!-- ── Footer ───────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="legend"><span class="dot think"></span>Pensando</div>
+  <div class="legend"><span class="dot hungry"></span>Hambriento</div>
+  <div class="legend"><span class="dot eat"></span>Comiendo</div>
+  <div class="legend"><span class="dot fok"></span>Tenedor ocupado</div>
+  <div class="legend"><span class="dot foff"></span>Tenedor libre</div>
+  <div class="spacer"></div>
+  <span id="footer-note" style="color:var(--muted)">localhost:8080</span>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     JavaScript — lógica de polling + renderizado en canvas
+════════════════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+const API = 'http://localhost:8080/state';
+const POLL_MS = 200;
+
+// ── Estado previo (para detectar cambios y generar logs) ─────────────────────
+let prevStates = [];
+let prevForks  = [];
+let maxEat     = 1;   // para escalar las barras de progreso
+let simData    = null;
+
+// ── Animación canvas ─────────────────────────────────────────────────────────
+const canvas  = document.getElementById('c');
+const ctx     = canvas.getContext('2d');
+let   animId  = null;
+let   pulseT  = 0;
+
+const COLOR = {
+  THINKING: '#4A90A4',
+  HUNGRY:   '#E8A838',
+  EATING:   '#52B788',
+};
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvas-wrap');
+  const dim  = Math.min(wrap.clientWidth, wrap.clientHeight) - 24;
+  canvas.width  = dim;
+  canvas.height = dim;
+}
+
+function drawScene(data, t) {
+  if (!data) return;
+
+  const { n, philosophers, forks } = data;
+  const W  = canvas.width;
+  const cx = W / 2, cy = W / 2;
+  const R  = W * 0.34;   // radio de filósofos
+  const FR = W * 0.042;  // radio de tenedores
+  const PR = W * 0.088;  // radio de filósofos
+  const TR = W * 0.13;   // radio de la mesa
+  const PI2 = Math.PI * 2;
+
+  ctx.clearRect(0, 0, W, W);
+
+  // ── Mesa central ────────────────────────────────────────────────────────
+  const tg = ctx.createRadialGradient(cx, cy, TR * .1, cx, cy, TR);
+  tg.addColorStop(0, '#252D3A');
+  tg.addColorStop(1, '#161B27');
+  ctx.beginPath();
+  ctx.arc(cx, cy, TR, 0, PI2);
+  ctx.fillStyle = tg;
+  ctx.fill();
+  ctx.strokeStyle = '#7C6AF755';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Texto en la mesa
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle    = '#7C6AF7';
+  ctx.font         = `bold ${W * .026}px 'Playfair Display', serif`;
+  ctx.fillText('MESA', cx, cy - W * .015);
+  ctx.fillStyle = '#64748B';
+  ctx.font      = `${W * .018}px 'JetBrains Mono', monospace`;
+  ctx.fillText(`${n} filósofos`, cx, cy + W * .018);
+
+  // ── Líneas de conexión filósofo ↔ tenedor (cuando come) ──────────────────
+  philosophers.forEach(p => {
+    if (p.state !== 'EATING') return;
+    const pa = (-Math.PI / 2) + (PI2 * p.id / n);
+    const px = cx + R * Math.cos(pa);
+    const py = cy + R * Math.sin(pa);
+
+    [p.id, (p.id + 1) % n].forEach(fi => {
+      const fa = (-Math.PI / 2) + (PI2 * (fi - .5) / n);
+      const fx = cx + R * .60 * Math.cos(fa);
+      const fy = cy + R * .60 * Math.sin(fa);
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(fx, fy);
+      ctx.strokeStyle = '#52B78840';
+      ctx.lineWidth   = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+  });
+
+  // ── Tenedores ────────────────────────────────────────────────────────────
+  forks.forEach(f => {
+    const fa  = (-Math.PI / 2) + (PI2 * (f.id - .5) / n);
+    const fx  = cx + R * .60 * Math.cos(fa);
+    const fy  = cy + R * .60 * Math.sin(fa);
+    const inUse = f.owner >= 0;
+
+    // Halo
+    if (inUse) {
+      ctx.beginPath();
+      ctx.arc(fx, fy, FR * 1.9, 0, PI2);
+      ctx.fillStyle = '#F8717122';
+      ctx.fill();
+    }
+
+    // Cuerpo
+    ctx.beginPath();
+    ctx.arc(fx, fy, FR, 0, PI2);
+    ctx.fillStyle   = inUse ? '#F87171' : '#374151';
+    ctx.fill();
+    ctx.strokeStyle = inUse ? '#FECACA' : '#4B5563';
+    ctx.lineWidth   = 1;
+    ctx.stroke();
+
+    // Etiqueta
+    ctx.fillStyle    = inUse ? '#FFF' : '#9CA3AF';
+    ctx.font         = `bold ${W * .02}px 'JetBrains Mono', monospace`;
+    ctx.textAlign    = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`F${f.id}`, fx, fy);
+  });
+
+  // ── Filósofos ────────────────────────────────────────────────────────────
+  philosophers.forEach(p => {
+    const a   = (-Math.PI / 2) + (PI2 * p.id / n);
+    const px  = cx + R * Math.cos(a);
+    const py  = cy + R * Math.sin(a);
+    const col = COLOR[p.state] || '#888';
+
+    // Pulso según estado
+    const speed = p.state === 'HUNGRY' ? 3.5 : p.state === 'EATING' ? 2 : 1;
+    const pulse = p.state === 'THINKING'
+      ? 1
+      : 1 + Math.sin(t * speed + p.id * .8) * .07;
+
+    // Anillo exterior (solo si no está pensando)
+    if (p.state !== 'THINKING') {
+      const glowAlpha = p.state === 'EATING' ? .28 : .18;
+      ctx.beginPath();
+      ctx.arc(px, py, PR * 1.45 * pulse, 0, PI2);
+      ctx.fillStyle = col + Math.round(glowAlpha * 255).toString(16).padStart(2, '0');
+      ctx.fill();
+    }
+
+    // Gradiente del círculo principal
+    const g = ctx.createRadialGradient(
+      px - PR * .2, py - PR * .25, PR * .08,
+      px, py, PR * pulse
+    );
+    g.addColorStop(0, col + 'EE');
+    g.addColorStop(1, col + '77');
+
+    ctx.beginPath();
+    ctx.arc(px, py, PR * pulse, 0, PI2);
+    ctx.fillStyle   = g;
+    ctx.fill();
+    ctx.strokeStyle = col;
+    ctx.lineWidth   = 2;
+    ctx.stroke();
+
+    // Anillo interior
+    ctx.beginPath();
+    ctx.arc(px, py, PR * pulse * .65, 0, PI2);
+    ctx.strokeStyle = '#FFFFFF1A';
+    ctx.lineWidth   = 1;
+    ctx.stroke();
+
+    // ID del filósofo
+    ctx.fillStyle    = '#FFF';
+    ctx.font         = `bold ${W * .030}px 'JetBrains Mono', monospace`;
+    ctx.textAlign    = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`P${p.id}`, px, py - W * .01);
+
+    // Símbolo de estado
+    const sym = { THINKING: 'T', HUNGRY: 'H', EATING: 'E' }[p.state] || '?';
+    ctx.fillStyle = '#FFFFFFaa';
+    ctx.font      = `${W * .020}px 'JetBrains Mono', monospace`;
+    ctx.fillText(sym, px, py + W * .020);
+
+    // Badge de comidas
+    if (p.eatCount > 0) {
+      const bx = px + PR * .72;
+      const by = py - PR * .72;
+      ctx.beginPath();
+      ctx.arc(bx, by, W * .020, 0, PI2);
+      ctx.fillStyle = '#7C6AF7';
+      ctx.fill();
+      ctx.fillStyle    = '#FFF';
+      ctx.font         = `bold ${W * .016}px 'JetBrains Mono', monospace`;
+      ctx.textAlign    = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(p.eatCount, bx, by);
+    }
+  });
+}
+
+// ── Pausa del canvas (no detiene la simulación C++) ─────────────────────────
+let canvasPaused = false;
+
+function togglePause() {
+  canvasPaused = !canvasPaused;
+  const btn   = document.getElementById('btn-pause');
+  const badge = document.getElementById('pause-badge');
+
+  if (canvasPaused) {
+    // Detener el loop de animación — la imagen queda congelada
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+    btn.textContent = '▶ Reanudar imagen';
+    btn.classList.add('paused');
+    badge.classList.add('visible');
+  } else {
+    // Reanudar — vuelve a dibujar con el estado más reciente de simData
+    btn.textContent = '▌▌ Pausar imagen';
+    btn.classList.remove('paused');
+    badge.classList.remove('visible');
+    animId = requestAnimationFrame(animate);
+  }
+}
+
+// ── Loop de animación ────────────────────────────────────────────────────────
+function animate(ts) {
+  pulseT = ts * 0.001;
+  drawScene(simData, pulseT);
+  animId = requestAnimationFrame(animate);
+}
+
+// ── Actualizar UI lateral ────────────────────────────────────────────────────
+function updateUI(data) {
+  const { n, philosophers, forks, elapsed, duration } = data;
+
+  // Progreso
+  const pct = Math.min(100, (elapsed / duration) * 100);
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('prog-label').textContent =
+    `${elapsed} / ${duration}s`;
+
+  // Contadores de estado
+  let cThink = 0, cHungry = 0, cEat = 0, cTotal = 0;
+  philosophers.forEach(p => {
+    if (p.state === 'THINKING') cThink++;
+    if (p.state === 'HUNGRY')   cHungry++;
+    if (p.state === 'EATING')   cEat++;
+    cTotal += p.eatCount;
+  });
+  document.getElementById('s-think').textContent  = cThink;
+  document.getElementById('s-hungry').textContent = cHungry;
+  document.getElementById('s-eat').textContent    = cEat;
+  document.getElementById('s-total').textContent  = cTotal;
+
+  // Tabla de comidas
+  const maxC = Math.max(1, ...philosophers.map(p => p.eatCount));
+  const tbl  = document.getElementById('eat-table');
+  if (tbl.rows.length !== n) {
+    tbl.innerHTML = '';
+    philosophers.forEach(p => {
+      const tr = tbl.insertRow();
+      tr.innerHTML =
+        `<td style="color:var(--muted)">P${p.id}</td>` +
+        `<td><div class="eat-bar-wrap"><div class="eat-bar" id="bar-${p.id}"></div></div></td>` +
+        `<td id="ec-${p.id}">0</td>`;
+    });
+  }
+  philosophers.forEach(p => {
+    const bar = document.getElementById(`bar-${p.id}`);
+    const ec  = document.getElementById(`ec-${p.id}`);
+    if (bar) bar.style.width = ((p.eatCount / maxC) * 100) + '%';
+    if (ec)  ec.textContent  = p.eatCount;
+  });
+
+  // Log de eventos (detecta cambios de estado)
+  if (prevStates.length === n) {
+    philosophers.forEach(p => {
+      if (prevStates[p.id] !== p.state) {
+        addLog(p, elapsed);
+      }
+    });
+  }
+  prevStates = philosophers.map(p => p.state);
+  prevForks  = forks.map(f => f.owner);
+}
+
+function addLog(p, t) {
+  const msgs = {
+    THINKING: `P${p.id} termina de comer → piensa (#${p.eatCount})`,
+    HUNGRY:   `P${p.id} tiene hambre, espera tenedores`,
+    EATING:   `P${p.id} toma los tenedores → come`,
+  };
+  const types = { THINKING: 'think', HUNGRY: 'hungry', EATING: 'eat' };
+  const log  = document.getElementById('log');
+  const div  = document.createElement('div');
+  div.className = `log-entry ${types[p.state] || ''}`;
+  div.innerHTML = `<span class="log-time">${t}s</span>${msgs[p.state] || ''}`;
+  log.appendChild(div);
+  // Limitar a 60 entradas
+  while (log.children.length > 60) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+
+// ── Polling al servidor C++ ───────────────────────────────────────────────────
+let connected = false;
+let retryCount = 0;
+
+async function poll() {
+  try {
+    const res  = await fetch(API, { cache: 'no-store' });
+    const data = await res.json();
+
+    if (!connected) {
+      connected = true;
+      document.getElementById('btn-pause').disabled = false;
+      document.getElementById('overlay').classList.add('hidden');
+      document.getElementById('conn-dot').className = 'ok';
+      document.getElementById('conn-text').textContent = 'Conectado';
+      // Inicia animación
+      if (!animId) {
+        resizeCanvas();
+        animId = requestAnimationFrame(animate);
+      }
+    }
+
+    simData = data;
+    updateUI(data);
+
+    if (!data.running) {
+      document.getElementById('conn-text').textContent = 'Simulación terminada';
+      document.getElementById('footer-note').textContent = 'Simulación completada';
+    }
+
+  } catch (e) {
+    connected = false;
+    document.getElementById('conn-dot').className = 'err';
+    retryCount++;
+    document.getElementById('conn-text').textContent =
+      `Reintentando… (${retryCount})`;
+  }
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  resizeCanvas();
+});
+
+resizeCanvas();
+setInterval(poll, POLL_MS);
+poll(); // primera llamada inmediata
+</script>
+</body>
+</html>
