@@ -1,3 +1,5 @@
-﻿  FilosofosComensales.cpp
+﻿  DiningTable.cpp
+  FilosofosComensales.cpp
 C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.41.34120\include\filesystem(12): warning STL4038: The contents of <filesystem> are available only with C++17 or later.
-  FilosofosComensales.vcxproj -> C:\Users\adria\OneDrive\Documents\URL\7mo Semestre\Sistemas Operativos\FilosofosComensales\x64\Debug\FilosofosComensales.exe
+  Generando código...
+  FilosofosComensales.vcxproj -> D:\Ingenieria en Informatica y Sistemas\7mo Semestre\Sistemas Operativos\FilosofosComensales\x64\Debug\FilosofosComensales.exe

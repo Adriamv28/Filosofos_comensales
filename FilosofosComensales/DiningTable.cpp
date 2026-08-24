@@ -132,6 +132,7 @@ vector<int> DiningTable::getForkOwners() const {
     return forkOwner;
 }
 
+
 // Devuelve cuántas veces ha comido cada filósofo
 vector<int> DiningTable::getEatCounts() const{
     lock_guard<mutex> lock(mtx);

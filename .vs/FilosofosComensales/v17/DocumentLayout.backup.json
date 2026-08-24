@@ -1,17 +1,17 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\",
+  "WorkspaceRootPath": "D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\FilosofosComensales.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|solutionrelative:FilosofosComensales\\FilosofosComensales.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "AbsoluteMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|solutionrelative:FilosofosComensales\\DiningTable.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "AbsoluteMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\FilosofosComensales.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|solutionrelative:FilosofosComensales\\FilosofosComensales.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{3DD401B4-AD29-438C-991A-9A56B046A36C}|FilosofosComensales\\FilosofosComensales.vcxproj|solutionrelative:FilosofosComensales\\DiningTable.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     }
   ],
@@ -22,30 +22,29 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 0,
+          "SelectedChildIndex": 1,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 1,
               "Title": "FilosofosComensales.cpp",
-              "DocumentMoniker": "C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\FilosofosComensales.cpp",
+              "DocumentMoniker": "D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\FilosofosComensales.cpp",
               "RelativeDocumentMoniker": "FilosofosComensales\\FilosofosComensales.cpp",
-              "ToolTip": "C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\FilosofosComensales.cpp",
+              "ToolTip": "D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\FilosofosComensales.cpp",
               "RelativeToolTip": "FilosofosComensales\\FilosofosComensales.cpp",
-              "ViewState": "AgIAAHoAAAAAAAAAAADwv5wAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAGkAAAAAAAAAAAAAALQAAAAeAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-03-15T23:53:29.562Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-03-15T23:53:29.562Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 0,
               "Title": "DiningTable.cpp",
-              "DocumentMoniker": "C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.cpp",
+              "DocumentMoniker": "D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.cpp",
               "RelativeDocumentMoniker": "FilosofosComensales\\DiningTable.cpp",
-              "ToolTip": "C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.cpp",
+              "ToolTip": "D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.cpp",
               "RelativeToolTip": "FilosofosComensales\\DiningTable.cpp",
-              "ViewState": "AgIAAE4AAAAAAAAAAAAAAIkAAAAUAAAAAAAAAA==",
+              "ViewState": "AgIAAC0AAAAAAAAAAAAAAG4AAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-03-16T00:10:55.071Z",
               "EditorCaption": ""
@@ -54,14 +53,13 @@
               "$type": "Document",
               "DocumentIndex": 2,
               "Title": "DiningTable.h",
-              "DocumentMoniker": "C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.h",
+              "DocumentMoniker": "D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.h",
               "RelativeDocumentMoniker": "FilosofosComensales\\DiningTable.h",
-              "ToolTip": "C:\\Users\\adria\\OneDrive\\Documents\\URL\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.h",
+              "ToolTip": "D:\\Ingenieria en Informatica y Sistemas\\7mo Semestre\\Sistemas Operativos\\FilosofosComensales\\FilosofosComensales\\DiningTable.h",
               "RelativeToolTip": "FilosofosComensales\\DiningTable.h",
-              "ViewState": "AgIAABUAAAAAAAAAAAAAAC0AAAAgAAAAAAAAAA==",
+              "ViewState": "AgIAAA8AAAAAAAAAAAAAAAwAAAAKAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-03-15T23:55:20.729Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-03-15T23:55:20.729Z"
             }
           ]
         }
